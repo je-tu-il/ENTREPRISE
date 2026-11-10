@@ -1,0 +1,42 @@
+{
+    "name": "@quantiqueprime/sdk",
+    "version": "0.1.0",
+    "description": "Post-Quantum Cryptography SDK — Encrypt data with NIST ML-KEM & ML-DSA standards",
+    "main": "dist/index.js",
+    "module": "dist/index.mjs",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "import": "./dist/index.mjs",
+            "require": "./dist/index.js",
+            "types": "./dist/index.d.ts"
+        }
+    },
+    "scripts": {
+        "build": "tsup src/index.ts --format cjs,esm --dts",
+        "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+        "lint": "tsc --noEmit",
+        "test": "vitest"
+    },
+    "files": [
+        "dist"
+    ],
+    "keywords": [
+        "post-quantum",
+        "cryptography",
+        "ML-KEM",
+        "ML-DSA",
+        "NIST",
+        "FIPS-203",
+        "FIPS-204",
+        "encryption",
+        "zero-knowledge"
+    ],
+    "author": "QuantiquePrime",
+    "license": "UNLICENSED",
+    "devDependencies": {
+        "tsup": "^8.0.0",
+        "typescript": "^5.4.0",
+        "vitest": "^2.0.0"
+    }
+}

@@ -1,0 +1,50 @@
+Master Blueprint : Projet "My Personal AI" (Nom de code provisoire)
+1. Vision et Proposition de Valeur
+Créer une application mobile/web permettant à quiconque de générer son IA compagnon "sur mesure" en quelques clics. L'expérience doit être 100% sans friction technique (ultra user-friendly), basée sur la voix en temps réel, dotée d'une mémoire à long terme, tout en maintenant des coûts d'infrastructure bas pour assurer la rentabilité.
+
+2. L'Expérience Utilisateur (Onboarding "Tinder-like")
+L'utilisateur ne tape aucun "prompt". Le système déduit le prompt système à partir d'une interface ludique.
+
+Étape 1 : Le Style Visual. Choix d'un univers (Réaliste, Manga, 3D, Cyberpunk) pour générer l'Avatar visuel via une API d'image.
+
+Étape 2 : Le Caractère. Questions à choix multiples simples (ex: "Ton IA est-elle plutôt [Pro et sérieuse] ou [Pleine d'humour et sarcastique] ?").
+
+Étape 3 : La Voix. Sélection parmi un catalogue de voix neuronales de haute qualité.
+
+Étape 4 : Le Nom. L'utilisateur baptise son IA.
+
+Résultat Backend : L'application compile ces choix pour créer le "System Prompt" caché (ex: "Tu es [Nom], un assistant [Caractère]. Tes réponses doivent être concises car tu parles à l'oral.").
+
+3. Architecture Technique : Le "Routeur Intelligent"
+C'est le système nerveux de l'application, conçu pour maximiser l'efficacité et minimiser les coûts d'API.
+
+Filtre de Triage (Modèle rapide/Open Source) : Chaque requête passe d'abord par un modèle ultra-rapide et peu coûteux (ex: Llama-3 via Groq).
+
+Action 1 (Conversation courante) : Si la demande est simple (small talk, blague, humeur), le modèle rapide répond directement.
+
+Action 2 (Tâche complexe) : Si la demande exige du raisonnement (code, analyse de document), le routeur transfère silencieusement la requête vers un modèle premium (GPT-4o, Claude 3.5, ou Gemini Pro) avant de renvoyer la réponse à l'utilisateur.
+
+4. Le Système Vocal Temps Réel (Zéro Latence)
+L'interface principale est vocale, imitant un appel téléphonique ou FaceTime.
+
+Speech-to-Text (Écoute) : Utilisation d'un modèle Whisper (ou équivalent) pour transcrire instantanément la voix de l'utilisateur.
+
+Génération (Cerveau) : Le Routeur Intelligent crée la réponse texte.
+
+Text-to-Speech (Parole) : Utilisation d'une API vocale (ex: ElevenLabs) en mode Streaming. Le son commence à être joué dès que le premier morceau de phrase est généré par l'IA, supprimant les temps de chargement.
+
+5. La Mémoire Continue (RAG - Retrieval-Augmented Generation)
+L'IA doit donner l'illusion d'une vraie relation.
+
+Extraction : Après chaque session, un sous-programme analyse la conversation et en extrait les "Faits marquants" (Goûts, projets, anecdotes de l'utilisateur).
+
+Stockage : Ces faits sont sauvegardés dans une base de données vectorielle propre à l'utilisateur.
+
+Injection : Au lancement d'une nouvelle session, le système va chercher les faits récents et les glisse dans le prompt caché de l'IA.
+
+Exemple généré par l'IA : "Salut ! Au fait, comment s'est passé ton rendez-vous chez le dentiste hier ?"
+
+6. Modèle Économique (Freemium)
+Version Gratuite : Interactions par texte uniquement, ou limite de 5 minutes de vocal par jour. Mémoire limitée à court terme.
+
+Abonnement Premium : Appels vocaux illimités, mémoire infinie, accès prioritaire aux modèles complexes (le "Switching" premium).

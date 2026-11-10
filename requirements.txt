@@ -1,0 +1,4 @@
+# Dépendances pour ENTREPRISE — Pôle E-Commerce, 3D & Investissement 🏢
+playwright
+pyperclip
+trimesh

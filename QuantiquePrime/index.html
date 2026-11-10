@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuantiquePrime — Cryptographie Post-Quantique | Messagerie & API</title>
+    <meta name="description"
+        content="Protégez vos données contre les ordinateurs quantiques. Messagerie P2P chiffrée et API de cryptographie post-quantique basées sur les standards NIST (ML-KEM, ML-DSA)." />
+    <meta name="keywords"
+        content="post-quantum cryptography, ML-KEM, ML-DSA, chiffrement, messagerie sécurisée, API cryptographie, NIST FIPS 203, FIPS 204" />
+    <meta property="og:title" content="QuantiquePrime — La sécurité post-quantique, maintenant." />
+    <meta property="og:description"
+        content="Messagerie chiffrée P2P et API de cryptographie post-quantique. Standards NIST. Zero-Knowledge." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+</head>
+
+<body>
+    <!-- ========== NAVBAR ========== -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar__inner">
+            <a href="#" class="navbar__logo">
+                <span class="logo-icon">◈</span>
+                <span class="logo-text">Quantique<span class="logo-accent">Prime</span></span>
+            </a>
+            <div class="navbar__links" id="navLinks">
+                <a href="#threat" class="nav-link">La Menace</a>
+                <a href="#solutions" class="nav-link">Solutions</a>
+                <a href="#pricing" class="nav-link">Tarifs</a>
+                <a href="#" class="nav-link nav-link--docs">Documentation</a>
+            </div>
+            <div class="navbar__actions">
+                <a href="#pricing" class="btn btn--ghost btn--sm">Se connecter</a>
+                <a href="#pricing" class="btn btn--primary btn--sm">Commencer gratuitement</a>
+            </div>
+            <button class="navbar__burger" id="burgerBtn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========== HERO ========== -->
+    <header class="hero" id="hero">
+        <div class="hero__bg">
+            <div class="hero__grid"></div>
+            <div class="hero__glow hero__glow--1"></div>
+            <div class="hero__glow hero__glow--2"></div>
+            <div class="hero__particles" id="heroParticles"></div>
+        </div>
+        <div class="container hero__content">
+            <div class="hero__badge">
+                <span class="badge__dot"></span>
+                Standards NIST FIPS 203 & 204 — Prêt pour l'ère quantique
+            </div>
+            <h1 class="hero__title">
+                Vos données sont déjà menacées<br />
+                par les ordinateurs quantiques.<br />
+                <span class="hero__title-accent">QuantiquePrime les protège aujourd'hui.</span>
+            </h1>
+            <p class="hero__subtitle">
+                Messagerie chiffrée. API de cryptographie. Basées sur les standards post-quantiques du NIST.<br />
+                La sécurité de demain, disponible maintenant — avant qu'il ne soit trop tard.
+            </p>
+            <div class="hero__ctas">
+                <a href="#pricing" class="btn btn--primary btn--lg">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Télécharger l'app — C'est gratuit
+                </a>
+                <a href="#solutions" class="btn btn--outline btn--lg">
+                    Explorer l'API
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                </a>
+            </div>
+            <div class="hero__proof">
+                <div class="proof__item">
+                    <span class="proof__number" data-target="15000">0</span>
+                    <span class="proof__label">Utilisateurs</span>
+                </div>
+                <div class="proof__divider"></div>
+                <div class="proof__item">
+                    <span class="proof__number" data-target="2000">0</span>
+                    <span class="proof__label">Développeurs</span>
+                </div>
+                <div class="proof__divider"></div>
+                <div class="proof__item">
+                    <span class="proof__number" data-target="40">0</span>
+                    <span class="proof__label">Pays</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero__scroll">
+            <span>Découvrir</span>
+            <div class="scroll-indicator">
+                <div class="scroll-dot"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== TRUST BAR ========== -->
+    <section class="trust-bar">
+        <div class="container trust-bar__inner">
+            <span class="trust-tag">NIST FIPS 203</span>
+            <span class="trust-tag">NIST FIPS 204</span>
+            <span class="trust-tag">ML-KEM-1024</span>
+            <span class="trust-tag">ML-DSA-87</span>
+            <span class="trust-tag">AES-256-GCM</span>
+            <span class="trust-tag">Zero-Knowledge</span>
+            <span class="trust-tag">Made in Europe 🇪🇺</span>
+        </div>
+    </section>
+
+    <!-- ========== THREAT SECTION ========== -->
+    <section class="threat" id="threat">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">La menace est réelle</span>
+                <h2 class="section-title">L'horloge tourne. Vos données chiffrées d'aujourd'hui<br />sont <span
+                        class="highlight-danger">la cible de demain.</span></h2>
+            </div>
+
+            <div class="threat__grid">
+                <div class="threat__text">
+                    <div class="threat__card">
+                        <div class="threat__card-icon">🕵️</div>
+                        <h3>Store Now, Decrypt Later</h3>
+                        <p>Des acteurs étatiques et des cybercriminels interceptent et <strong>stockent dès
+                                maintenant</strong> vos communications chiffrées — emails, fichiers, messages — en
+                            attendant qu'un ordinateur quantique suffisamment puissant puisse les déchiffrer.</p>
+                    </div>
+                    <div class="threat__card">
+                        <div class="threat__card-icon">⚠️</div>
+                        <h3>RSA et ECC ont une date d'expiration</h3>
+                        <p>Les algorithmes qui protègent aujourd'hui vos transactions bancaires, vos emails et vos
+                            dossiers médicaux seront <strong>cassables</strong> par un ordinateur quantique de taille
+                            suffisante. Ce n'est pas de la science-fiction.</p>
+                    </div>
+                    <div class="threat__card">
+                        <div class="threat__card-icon">🛡️</div>
+                        <h3>Le NIST a la solution</h3>
+                        <p>En 2024, le NIST a publié les <strong>premiers standards mondiaux de cryptographie
+                                post-quantique</strong>. QuantiquePrime est le premier à les intégrer dans des produits
+                            accessibles à tous.</p>
+                    </div>
+                </div>
+
+                <div class="threat__timeline">
+                    <div class="timeline">
+                        <div class="timeline__line"></div>
+                        <div class="timeline__item" data-year="2024">
+                            <div class="timeline__dot timeline__dot--past"></div>
+                            <div class="timeline__content">
+                                <span class="timeline__year">2024</span>
+                                <p>Le NIST publie les standards post-quantiques (FIPS 203/204)</p>
+                            </div>
+                        </div>
+                        <div class="timeline__item timeline__item--active" data-year="2026">
+                            <div class="timeline__dot timeline__dot--now"></div>
+                            <div class="timeline__content">
+                                <span class="timeline__year">2026</span>
+                                <p>Vos données sont déjà interceptées et stockées</p>
+                                <span class="timeline__badge">Vous êtes ici</span>
+                            </div>
+                        </div>
+                        <div class="timeline__item" data-year="2028">
+                            <div class="timeline__dot timeline__dot--future"></div>
+                            <div class="timeline__content">
+                                <span class="timeline__year">2028–2030</span>
+                                <p>Ordinateurs quantiques cryptographiquement pertinents</p>
+                            </div>
+                        </div>
+                        <div class="timeline__item" data-year="2030">
+                            <div class="timeline__dot timeline__dot--danger"></div>
+                            <div class="timeline__content">
+                                <span class="timeline__year">2030+</span>
+                                <p>Vos anciennes communications sont déchiffrées</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="threat__cta">
+                <div class="threat__shield">
+                    <span class="shield-icon">◈</span>
+                    <p><strong>Aucun algorithme maison.</strong> QuantiquePrime utilise exclusivement ML-KEM (FIPS 203)
+                        et ML-DSA (FIPS 204), les standards officiels recommandés par le NIST, la NSA et l'ANSSI.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SOLUTIONS (TABS) ========== -->
+    <section class="solutions" id="solutions">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Nos solutions</span>
+                <h2 class="section-title">Une protection pour chaque besoin.</h2>
+            </div>
+
+            <div class="tabs">
+                <div class="tabs__nav">
+                    <button class="tabs__btn tabs__btn--active" data-tab="consumer" id="tabConsumer">
+                        <span class="tabs__btn-icon">📱</span>
+                        Pour Vous
+                    </button>
+                    <button class="tabs__btn" data-tab="developer" id="tabDeveloper">
+                        <span class="tabs__btn-icon">💻</span>
+                        Pour les Devs
+                    </button>
+                    <div class="tabs__indicator" id="tabIndicator"></div>
+                </div>
+
+                <!-- TAB: Consumer -->
+                <div class="tabs__panel tabs__panel--active" id="panel-consumer">
+                    <div class="tab-content">
+                        <div class="tab-content__info">
+                            <h3 class="tab-content__title">Discutez librement. Personne ne peut lire vos
+                                messages.<br /><span class="text-accent">Pas même nous.</span></h3>
+                            <div class="features-list">
+                                <div class="feature">
+                                    <div class="feature__icon">🔐</div>
+                                    <div class="feature__text">
+                                        <h4>Chiffrement post-quantique de bout en bout</h4>
+                                        <p>Chaque message est protégé par ML-KEM-1024, le standard le plus robuste du
+                                            NIST. Même un futur ordinateur quantique ne pourra rien y faire.</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <div class="feature__icon">🌐</div>
+                                    <div class="feature__text">
+                                        <h4>Pair-à-pair. Pas de serveur central.</h4>
+                                        <p>Vos messages vont directement d'un téléphone à l'autre. Aucun serveur ne
+                                            stocke vos conversations — il n'y a rien à stocker.</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <div class="feature__icon">🫥</div>
+                                    <div class="feature__text">
+                                        <h4>Zero-Knowledge. Zéro compromis.</h4>
+                                        <p>Nous ne possédons pas vos clés. Même sous contrainte légale, nous n'avons
+                                            techniquement rien à fournir.</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <div class="feature__icon">⚡</div>
+                                    <div class="feature__text">
+                                        <h4>Aussi simple que vos apps habituelles.</h4>
+                                        <p>Installez, discutez. La sécurité de niveau militaire se fait en arrière-plan.
+                                            Vous ne la voyez même pas.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="#pricing" class="btn btn--primary btn--lg">Protéger mes conversations — Gratuit</a>
+                            <p class="tab-content__note">Aucune carte bancaire requise. Messages textes illimités.</p>
+                        </div>
+                        <div class="tab-content__visual">
+                            <div class="phone-mockup">
+                                <div class="phone-mockup__frame">
+                                    <div class="phone-mockup__notch"></div>
+                                    <div class="phone-mockup__screen">
+                                        <div class="chat-demo">
+                                            <div class="chat-header">
+                                                <div class="chat-header__avatar">M</div>
+                                                <div class="chat-header__info">
+                                                    <span class="chat-header__name">Marie</span>
+                                                    <span class="chat-header__status">
+                                                        <span class="status-dot status-dot--secure"></span>
+                                                        Chiffré post-quantique
+                                                    </span>
+                                                </div>
+                                                <div class="chat-header__lock">🔒</div>
+                                            </div>
+                                            <div class="chat-messages" id="chatMessages">
+                                                <div class="chat-msg chat-msg--received">
+                                                    <p>Salut ! Tu as vu les news sur les ordinateurs quantiques ? 😨</p>
+                                                    <span class="chat-msg__time">14:23</span>
+                                                </div>
+                                                <div class="chat-msg chat-msg--sent">
+                                                    <p>Oui, mais on est protégés avec QuantiquePrime 😉🔐</p>
+                                                    <span class="chat-msg__time">14:24</span>
+                                                </div>
+                                                <div class="chat-msg chat-msg--received">
+                                                    <p>Même la NSA ne peut pas lire ça ?</p>
+                                                    <span class="chat-msg__time">14:24</span>
+                                                </div>
+                                                <div class="chat-msg chat-msg--sent">
+                                                    <p>Personne. Pas même QuantiquePrime eux-mêmes. C'est du
+                                                        Zero-Knowledge.</p>
+                                                    <span class="chat-msg__time">14:25</span>
+                                                </div>
+                                            </div>
+                                            <div class="chat-input">
+                                                <div class="chat-input__shield">◈</div>
+                                                <span>Message protégé par ML-KEM-1024</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: Developer -->
+                <div class="tabs__panel" id="panel-developer">
+                    <div class="tab-content tab-content--reverse">
+                        <div class="tab-content__info">
+                            <h3 class="tab-content__title">Votre app n'est pas prête pour l'ère quantique.<br /><span
+                                    class="text-accent">La nôtre l'est. Intégrez-la en 5 minutes.</span></h3>
+                            <div class="features-list">
+                                <div class="feature">
+                                    <div class="feature__icon">📦</div>
+                                    <div class="feature__text">
+                                        <h4>SDK plug-and-play</h4>
+                                        <p>JavaScript, Python, Go, Rust — installez le SDK, générez une clé API,
+                                            chiffrez vos données en quelques lignes.</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <div class="feature__icon">🏗️</div>
+                                    <div class="feature__text">
+                                        <h4>Architecture Zero-Knowledge</h4>
+                                        <p>Les clés privées de vos utilisateurs restent côté client. Notre API ne voit
+                                            jamais de données en clair.</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <div class="feature__icon">📊</div>
+                                    <div class="feature__text">
+                                        <h4>Dashboard en temps réel</h4>
+                                        <p>Suivez vos opérations, votre consommation et vos performances depuis un
+                                            dashboard moderne.</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <div class="feature__icon">🔄</div>
+                                    <div class="feature__text">
+                                        <h4>Migration progressive</h4>
+                                        <p>Vous utilisez RSA ou ECC ? Notre mode hybride chiffre avec vos algorithmes
+                                            actuels ET ML-KEM, sans interruption.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-content__ctas">
+                                <a href="#pricing" class="btn btn--primary btn--lg">Obtenir ma clé API gratuite</a>
+                                <a href="#" class="btn btn--outline btn--lg">Lire la documentation</a>
+                            </div>
+                            <p class="tab-content__note">1 000 opérations/mois incluses gratuitement.</p>
+                        </div>
+                        <div class="tab-content__visual">
+                            <div class="code-window">
+                                <div class="code-window__header">
+                                    <div class="code-window__dots">
+                                        <span class="dot dot--red"></span>
+                                        <span class="dot dot--yellow"></span>
+                                        <span class="dot dot--green"></span>
+                                    </div>
+                                    <span class="code-window__title">app.ts</span>
+                                    <span class="code-window__lang">TypeScript</span>
+                                </div>
+                                <div class="code-window__body">
+                                    <pre><code id="codeDemo"><span class="code-kw">import</span> { QuantiquePrime } <span class="code-kw">from</span> <span class="code-str">'@quantiqueprime/sdk'</span>;
+
+<span class="code-kw">const</span> qp = <span class="code-kw">new</span> <span class="code-fn">QuantiquePrime</span>({
+  apiKey: <span class="code-str">'qp_live_xxx'</span>
+});
+
+<span class="code-comment">// Clés générées localement — jamais transmises</span>
+<span class="code-kw">const</span> keys = <span class="code-kw">await</span> qp.<span class="code-fn">generateKeyPair</span>();
+
+<span class="code-comment">// Chiffrement post-quantique en une ligne</span>
+<span class="code-kw">const</span> encrypted = <span class="code-kw">await</span> qp.<span class="code-fn">encrypt</span>({
+  data: userData,
+  recipientPublicKey: recipientKey,
+});
+
+<span class="code-comment">// ✅ Protégé contre les ordinateurs quantiques</span>
+<span class="code-comment">// ✅ Clé privée jamais exposée</span></code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== HOW IT WORKS ========== -->
+    <section class="how-it-works" id="how">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Comment ça marche</span>
+                <h2 class="section-title">Trois étapes. Zéro complexité.</h2>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step__number">01</div>
+                    <div class="step__icon">📲</div>
+                    <h3 class="step__title">Installez</h3>
+                    <p class="step__desc">Téléchargez l'app ou installez le SDK. Aucune configuration cryptographique
+                        requise.</p>
+                </div>
+                <div class="step__connector">
+                    <svg width="80" height="2" viewBox="0 0 80 2">
+                        <line x1="0" y1="1" x2="80" y2="1" stroke="currentColor" stroke-dasharray="6 4" />
+                    </svg>
+                </div>
+                <div class="step">
+                    <div class="step__number">02</div>
+                    <div class="step__icon">🔑</div>
+                    <h3 class="step__title">Vos clés sont créées</h3>
+                    <p class="step__desc">Votre paire de clés ML-KEM-1024 est générée localement, sur votre appareil.
+                        Elle ne le quitte jamais.</p>
+                </div>
+                <div class="step__connector">
+                    <svg width="80" height="2" viewBox="0 0 80 2">
+                        <line x1="0" y1="1" x2="80" y2="1" stroke="currentColor" stroke-dasharray="6 4" />
+                    </svg>
+                </div>
+                <div class="step">
+                    <div class="step__number">03</div>
+                    <div class="step__icon">🛡️</div>
+                    <h3 class="step__title">Communiquez en sécurité</h3>
+                    <p class="step__desc">Vos messages et données sont protégés contre les attaques classiques ET
+                        quantiques. Pour toujours.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== PRICING ========== -->
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Tarifs</span>
+                <h2 class="section-title">Un plan pour chaque besoin. <span class="text-accent">Commencez
+                        gratuitement.</span></h2>
+            </div>
+
+            <!-- Pricing Toggle -->
+            <div class="pricing__toggle">
+                <button class="pricing__toggle-btn pricing__toggle-btn--active" data-pricing="consumer"
+                    id="pricingConsumer">📱 Messagerie</button>
+                <button class="pricing__toggle-btn" data-pricing="developer" id="pricingDeveloper">💻 API
+                    Développeurs</button>
+            </div>
+
+            <!-- Consumer Pricing -->
+            <div class="pricing__grid pricing__grid--active" id="pricing-consumer">
+                <div class="pricing-card">
+                    <div class="pricing-card__header">
+                        <span class="pricing-card__badge">Free</span>
+                        <div class="pricing-card__price">
+                            <span class="price-amount">0 €</span>
+                            <span class="price-period">pour toujours</span>
+                        </div>
+                        <p class="pricing-card__desc">L'essentiel de la messagerie post-quantique.</p>
+                    </div>
+                    <ul class="pricing-card__features">
+                        <li class="feature--included">Messages texte E2EE PQ illimités</li>
+                        <li class="feature--included">Messages vocaux (1 min max)</li>
+                        <li class="feature--included">3 groupes, 10 membres max</li>
+                        <li class="feature--included">Historique local 30 jours</li>
+                        <li class="feature--included">1 appareil</li>
+                        <li class="feature--excluded">Envoi de fichiers</li>
+                        <li class="feature--excluded">Appels vocaux/vidéo</li>
+                        <li class="feature--excluded">Sauvegarde cloud</li>
+                        <li class="feature--excluded">Messages éphémères</li>
+                    </ul>
+                    <a href="#" class="btn btn--outline btn--full">Commencer gratuitement</a>
+                </div>
+
+                <div class="pricing-card pricing-card--featured">
+                    <div class="pricing-card__popular">Le plus populaire</div>
+                    <div class="pricing-card__header">
+                        <span class="pricing-card__badge pricing-card__badge--pro">Premium</span>
+                        <div class="pricing-card__price">
+                            <span class="price-amount">4,99 €</span>
+                            <span class="price-period">/mois</span>
+                        </div>
+                        <p class="pricing-card__desc">Pour ceux qui veulent une protection totale.</p>
+                    </div>
+                    <ul class="pricing-card__features">
+                        <li class="feature--included">Tout du plan Free</li>
+                        <li class="feature--included">Fichiers jusqu'à 100 Mo</li>
+                        <li class="feature--included">Appels vocaux illimités</li>
+                        <li class="feature--included">Appels vidéo 1-à-1</li>
+                        <li class="feature--included">Groupes illimités, 50 membres</li>
+                        <li class="feature--included">Historique illimité</li>
+                        <li class="feature--included">Sauvegarde chiffrée 5 Go</li>
+                        <li class="feature--included">3 appareils synchronisés</li>
+                        <li class="feature--included">Messages éphémères & thèmes</li>
+                    </ul>
+                    <a href="#" class="btn btn--primary btn--full">Essai gratuit 7 jours</a>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="pricing-card__header">
+                        <span class="pricing-card__badge">Family</span>
+                        <div class="pricing-card__price">
+                            <span class="price-amount">9,99 €</span>
+                            <span class="price-period">/mois</span>
+                        </div>
+                        <p class="pricing-card__desc">Protégez toute votre famille.</p>
+                    </div>
+                    <ul class="pricing-card__features">
+                        <li class="feature--included">Tout du plan Premium</li>
+                        <li class="feature--included">Fichiers jusqu'à 500 Mo</li>
+                        <li class="feature--included">Appels vidéo groupe (6 max)</li>
+                        <li class="feature--included">Groupes jusqu'à 200 membres</li>
+                        <li class="feature--included">Sauvegarde chiffrée 20 Go</li>
+                        <li class="feature--included">6 appareils synchronisés</li>
+                        <li class="feature--included">Support email + chat</li>
+                    </ul>
+                    <a href="#" class="btn btn--outline btn--full">Choisir Family</a>
+                </div>
+            </div>
+
+            <!-- Developer Pricing -->
+            <div class="pricing__grid" id="pricing-developer">
+                <div class="pricing-card">
+                    <div class="pricing-card__header">
+                        <span class="pricing-card__badge">Sandbox</span>
+                        <div class="pricing-card__price">
+                            <span class="price-amount">0 €</span>
+                            <span class="price-period">pour tester</span>
+                        </div>
+                        <p class="pricing-card__desc">Parfait pour le prototypage et les tests.</p>
+                    </div>
+                    <ul class="pricing-card__features">
+                        <li class="feature--included">1 000 opérations/mois</li>
+                        <li class="feature--included">50 clés enregistrées</li>
+                        <li class="feature--included">100 Mo de stockage Vault</li>
+                        <li class="feature--included">SDK JavaScript/TypeScript</li>
+                        <li class="feature--included">ML-KEM-768</li>
+                        <li class="feature--included">Dashboard basique</li>
+                        <li class="feature--excluded">Environnement production</li>
+                        <li class="feature--excluded">SLA</li>
+                        <li class="feature--excluded">Audit logs</li>
+                    </ul>
+                    <a href="#" class="btn btn--outline btn--full">Obtenir ma clé API</a>
+                </div>
+
+                <div class="pricing-card pricing-card--featured">
+                    <div class="pricing-card__popular">Recommandé</div>
+                    <div class="pricing-card__header">
+                        <span class="pricing-card__badge pricing-card__badge--pro">Pro</span>
+                        <div class="pricing-card__price">
+                            <span class="price-amount">49 €</span>
+                            <span class="price-period">/mois</span>
+                        </div>
+                        <p class="pricing-card__desc">Pour les applications en production.</p>
+                    </div>
+                    <ul class="pricing-card__features">
+                        <li class="feature--included">100 000 opérations/mois</li>
+                        <li class="feature--included">10 000 clés enregistrées</li>
+                        <li class="feature--included">50 Go de stockage Vault</li>
+                        <li class="feature--included">Tous les SDKs</li>
+                        <li class="feature--included">ML-KEM-768 + ML-KEM-1024</li>
+                        <li class="feature--included">Dashboard avancé + export</li>
+                        <li class="feature--included">Sandbox + Production</li>
+                        <li class="feature--included">SLA 99,9%</li>
+                        <li class="feature--included">Audit logs 30 jours</li>
+                    </ul>
+                    <a href="#" class="btn btn--primary btn--full">Commencer avec Pro</a>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="pricing-card__header">
+                        <span class="pricing-card__badge">Enterprise</span>
+                        <div class="pricing-card__price">
+                            <span class="price-amount">Sur devis</span>
+                            <span class="price-period">&nbsp;</span>
+                        </div>
+                        <p class="pricing-card__desc">Pour les organisations avec des exigences avancées.</p>
+                    </div>
+                    <ul class="pricing-card__features">
+                        <li class="feature--included">Opérations illimitées</li>
+                        <li class="feature--included">Clés illimitées</li>
+                        <li class="feature--included">Stockage illimité</li>
+                        <li class="feature--included">Tous SDKs + support custom</li>
+                        <li class="feature--included">Tous algorithmes + hybrides</li>
+                        <li class="feature--included">Multi-région</li>
+                        <li class="feature--included">SLA 99,99% + pénalités</li>
+                        <li class="feature--included">Slack dédié + TAM (&lt; 1h)</li>
+                        <li class="feature--included">SOC 2 + ISO 27001</li>
+                    </ul>
+                    <a href="#" class="btn btn--outline btn--full">Contacter l'équipe</a>
+                </div>
+            </div>
+
+            <div class="pricing__guarantees">
+                <span>🔄 Annulation à tout moment</span>
+                <span>🏦 Paiement sécurisé via Stripe</span>
+                <span>🇪🇺 Données hébergées en Europe</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FINAL CTA ========== -->
+    <section class="final-cta">
+        <div class="final-cta__bg">
+            <div class="final-cta__glow"></div>
+        </div>
+        <div class="container final-cta__content">
+            <h2 class="final-cta__title">Le chiffrement classique a une date d'expiration.<br /><span
+                    class="text-accent">Pas le vôtre.</span></h2>
+            <p class="final-cta__subtitle">Ne laissez pas vos données d'aujourd'hui devenir la faille de
+                demain.<br />Rejoignez la première génération d'utilisateurs protégés contre la menace quantique.</p>
+            <div class="final-cta__buttons">
+                <a href="#pricing" class="btn btn--primary btn--xl">Protéger mes conversations</a>
+                <a href="#pricing" class="btn btn--outline btn--xl">Commencer à intégrer l'API</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <div class="container footer__inner">
+            <div class="footer__brand">
+                <a href="#" class="navbar__logo">
+                    <span class="logo-icon">◈</span>
+                    <span class="logo-text">Quantique<span class="logo-accent">Prime</span></span>
+                </a>
+                <p class="footer__tagline">Cryptographie post-quantique pour tous.</p>
+            </div>
+            <div class="footer__links">
+                <div class="footer__col">
+                    <h4>Produit</h4>
+                    <a href="#">Messagerie</a>
+                    <a href="#">API & SDK</a>
+                    <a href="#">Tarifs</a>
+                    <a href="#">Changelog</a>
+                </div>
+                <div class="footer__col">
+                    <h4>Développeurs</h4>
+                    <a href="#">Documentation</a>
+                    <a href="#">Référence API</a>
+                    <a href="#">Exemples</a>
+                    <a href="#">Status</a>
+                </div>
+                <div class="footer__col">
+                    <h4>Entreprise</h4>
+                    <a href="#">À propos</a>
+                    <a href="#">Blog</a>
+                    <a href="#">Carrières</a>
+                    <a href="#">Contact</a>
+                </div>
+                <div class="footer__col">
+                    <h4>Légal</h4>
+                    <a href="#">Confidentialité</a>
+                    <a href="#">CGU</a>
+                    <a href="#">Sécurité</a>
+                    <a href="#">RGPD</a>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <p>© 2026 QuantiquePrime. Tous droits réservés.</p>
+                <div class="footer__trust">
+                    <span>NIST FIPS 203</span>
+                    <span>·</span>
+                    <span>NIST FIPS 204</span>
+                    <span>·</span>
+                    <span>AES-256</span>
+                    <span>·</span>
+                    <span>Zero-Knowledge</span>
+                    <span>·</span>
+                    <span>Made in Europe 🇪🇺</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/main.js"></script>
+</body>
+
+</html>

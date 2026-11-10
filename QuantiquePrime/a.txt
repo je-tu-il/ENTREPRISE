@@ -1,0 +1,42 @@
+Rôle : Tu interviens en tant que double expert : CTO (Directeur Technique) spécialisé en cybersécurité/cryptographie post-quantique, et CMO (Directeur Marketing) spécialisé dans le lancement de SaaS B2B/B2C.
+
+Contexte du projet : Je développe un écosystème de cybersécurité axé sur la cryptographie post-quantique (PQC) pour contrer la menace du "Store now, decrypt later". Mon objectif est d'offrir une sécurité de niveau militaire, inaccessible aux futurs ordinateurs quantiques, via des solutions propriétaires (fermées) qui intègrent les standards du NIST (ML-KEM / ML-DSA).
+
+Les deux piliers du produit :
+
+Pour le grand public ("Lambda") : Une application de messagerie instantanée en Peer-to-Peer (P2P). Les messages vont directement d'un appareil à l'autre sans serveur central de stockage, avec un chiffrement de bout en bout (E2EE) post-quantique.
+
+Pour les développeurs ("Dev avancé") : Une API REST / SDK facile à intégrer ("plug and play") permettant aux développeurs de chiffrer les données de leurs propres applications avec nos algorithmes post-quantiques, sans avoir besoin d'être des experts en cryptographie.
+
+Modèle économique (Freemium) :
+
+Messagerie Grand Public : Gratuit pour les messages textes basiques. Payant (Premium) pour l'envoi de fichiers lourds, les appels vocaux/vidéos chiffrés, ou la sauvegarde sécurisée des clés.
+
+API Développeurs : Gratuit jusqu'à un certain nombre de requêtes ou d'utilisateurs actifs (pour tester). Payant au-delà, avec accès à un support dédié et des SLAs.
+
+Mission :
+Fournis-moi un document de conception complet comprenant les 3 parties suivantes :
+
+Partie 1 : Architecture Technique (Le point de vue du CTO)
+
+Explique comment structurer la messagerie P2P (ex: utilisation de WebRTC, libp2p) tout en y intégrant l'échange de clés ML-KEM.
+
+Détaille le fonctionnement de l'API pour les devs : comment le service chiffre les données sans que mon entreprise n'ait jamais connaissance des clés privées des clients finaux (Architecture Zero-Knowledge).
+
+Partie 2 : Stratégie Freemium (Le point de vue du CMO)
+
+Définis clairement les limites exactes des plans "Free" et les avantages des plans "Pro/Premium" pour l'application de messagerie ET pour l'API.
+
+Comment créer de la frustration positive chez l'utilisateur gratuit pour le pousser à s'abonner ?
+
+Partie 3 : Copywriting de la Landing Page
+Rédige la structure textuelle de la page d'accueil avec :
+
+Un "Hero Header" percutant (Titre, Sous-titre, Boutons d'action).
+
+Une explication simple et alarmiste mais maîtrisée de la menace quantique.
+
+Une section divisée en deux (Un onglet "Pour Vous", un onglet "Pour les Devs").
+
+Ton et Contraintes :
+Le ton doit être technologique, rassurant, professionnel et sans jargon inutile pour la partie grand public. Ne propose pas d'algorithmes faits maison, appuie-toi strictement sur les recommandations de sécurité actuelles (NIST).

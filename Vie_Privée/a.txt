@@ -1,0 +1,33 @@
+Agis en tant que CTO (Directeur Technique), Expert en Cybersécurité et Copywriter spécialisé en SaaS B2C.
+
+CONTEXTE DU PROJET :
+Je lance un SaaS de protection de la vie privée destiné aux particuliers (B2C). Le service permet de supprimer les données personnelles des utilisateurs des bases de données publiques (Data Brokers). Le tarif sera très agressif : 3€/mois sans engagement.
+L'image de marque doit être rassurante, protectrice et transparente (pas de ton alarmiste ou anxiogène).
+
+FONCTIONNALITÉS CLÉS (FRONT-END & CLIENT) :
+
+Scan Gratuit : Pour sensibiliser le prospect avant l'achat.
+
+Signature de Mandat : Processus légal et sécurisé pour me donner l'autorisation d'agir en leur nom.
+
+Dashboard Sécurisé : Accès protégé par 2FA, affichant un rapport visuel et un journal d'activité.
+
+Rapport Mensuel : Bilan global envoyé automatiquement chaque mois.
+
+Bonus de Fidélité : Surveillance du Dark Web débloquée après quelques mois d'abonnement.
+
+ARCHITECTURE TECHNIQUE INTERNE (BACK-OFFICE SEMI-AUTOMATISÉ) :
+Plutôt qu'une automatisation 100% cloud coûteuse, je veux développer une application de bureau interne en Python pour mon équipe.
+
+Elle doit utiliser Playwright (ou Selenium) pour naviguer sur les sites des brokers avec une interface visible (pour gérer manuellement les Captchas).
+
+Elle doit utiliser un module IMAP pour lire les mails de confirmation et cliquer sur les liens automatiquement.
+
+Elle doit inclure un système de "presse-papier intelligent" (via Pyperclip) : si je copie un code reçu par SMS/Email, le script détecte le changement du presse-papier, bascule sur le bon onglet du navigateur et colle le code tout seul pour valider.
+
+MISSIONS (Réponds de manière structurée à ces 4 requêtes) :
+
+1. Copywriting (Page de Vente) : Rédige la structure complète et les textes exacts de la Landing Page en respectant le ton rassurant, la mise en avant du prix (3€/mois) et le CTA du scan gratuit.
+2. Architecture Juridique & Sécurité : Rédige un brouillon du "Mandat" type dont j'aurai besoin, et liste les 3 règles d'or de chiffrement que ma base de données devra respecter pour stocker les pièces d'identité et infos clients en toute légalité.
+3. UI/UX Dashboard : Décris l'arborescence exacte de l'espace client une fois connecté.
+4. Code Python (L'App Interne) : Rédige l'architecture du code Python de mon outil interne. Fournis-moi un exemple de code fonctionnel montrant comment combiner Playwright (pour remplir un formulaire) et Pyperclip (pour coller automatiquement un code copié sans faire CTRL+V).
