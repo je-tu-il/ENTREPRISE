@@ -1696,3 +1696,10 @@ img { max-width: 100%; display: block; }
     width: 100%;
   }
 }
+
+.hero__title { letter-spacing: -.05em; text-wrap: balance; }
+.section-title { text-wrap: balance; }
+.hero .btn { min-height: 44px; }
+:where(a, button, input):focus-visible { outline: 2px solid #9dceff; outline-offset: 3px; }
+@media (max-width: 540px) { .navbar__actions { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero__grid { animation: none; } }

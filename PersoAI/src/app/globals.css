@@ -1014,3 +1014,10 @@ p {
   white-space: nowrap;
   border-width: 0;
 }
+
+.landing-logo { font-size: clamp(2.5rem, 8vw, 5rem); letter-spacing: -.055em; line-height: 1.06; text-wrap: balance; }
+.landing-tagline { max-width: 55ch; line-height: 1.6; text-wrap: pretty; }
+.landing-actions { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+.landing-cta button { min-height: 44px; }
+.landing-container :where(a, button):focus-visible { outline: 2px solid #a4d3fd; outline-offset: 3px; }
+@media (max-width: 460px) { .landing-actions > button { width: 100%; } }

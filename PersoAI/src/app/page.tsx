@@ -24,19 +24,19 @@ export default function HomePage() {
         setHasAI(false);
     }, []);
 
-    if (hasAI === null) return null; // loading
+    if (hasAI === null) return <main className="landing-container" aria-busy="true"><p role="status">Chargement de votre espace…</p></main>;
 
     return (
-        <div className="landing-container">
+        <main className="landing-container">
             <h1 className="landing-logo">My Personal AI</h1>
             <p className="landing-tagline">
                 Crée ton IA compagnon sur mesure en quelques clics.
                 <br />
-                Voix temps réel. Mémoire continue. Intelligence adaptative.
+                Personnalisez le profil de votre assistant et reprenez vos conversations.
             </p>
             <div className="landing-cta">
                 {hasAI ? (
-                    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                    <div className="landing-actions">
                         <button className="btn btn-primary btn-lg" onClick={() => router.push('/chat')}>
                             💬 Reprendre la conversation
                         </button>
@@ -50,6 +50,6 @@ export default function HomePage() {
                     </button>
                 )}
             </div>
-        </div>
+        </main>
     );
 }
