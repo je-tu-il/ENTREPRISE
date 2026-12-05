@@ -1,0 +1,791 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0f">
+<title>Matière en mouvement — VoxelPrint × PixelThings</title>
+<meta name="description" content="Une traversée en 3D de VoxelPrint et PixelThings, de l’impression par couches aux accessoires en voxels.">
+<style>
+  :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#090a0f;color:#faf6ef;--accent:#ffaf7c;--edge:clamp(22px,6vw,112px)}
+  *{box-sizing:border-box}
+  body{margin:0}
+  #rail{height:1000vh;pointer-events:none}
+  #canvas,#overlay,.veil{position:fixed;inset:0;width:100vw;height:100vh}
+  #canvas{display:block;background:radial-gradient(ellipse at 68% 42%,#39263a,#090a0f 69%)}
+  .veil{pointer-events:none;background:linear-gradient(90deg,#090a0fec 0%,#090a0f92 27%,transparent 62%),linear-gradient(0deg,#090a0fe8,transparent 23%),linear-gradient(180deg,#090a0fac,transparent 18%)}
+  #overlay{pointer-events:none}
+  #overlay a,#overlay button{pointer-events:auto}
+  header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  header{top:max(22px,env(safe-area-inset-top))}
+  footer{bottom:max(20px,env(safe-area-inset-bottom))}
+  .brand{font-size:.92rem;font-weight:720;letter-spacing:-.02em;color:#fcf2e7}
+  .brand span{color:var(--accent);margin-inline:.35em}
+  button,a{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .quiet,.action,.inspect{border:1px solid #fff5;background:#0b0c13b0;text-decoration:none;padding:.64rem .89rem;border-radius:4px;font-size:.88rem;font-weight:650}
+  .action{border-color:var(--accent);background:var(--accent);color:#141019}
+  a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .quiet:hover,.inspect:hover{border-color:var(--accent)}
+  .action:hover{background:#fff}
+  #chapters{position:absolute;left:var(--edge);top:49%;transform:translateY(-50%);width:min(43vw,650px)}
+  .chapter{opacity:0;transform:translateY(12px);position:absolute;top:50%;width:100%;visibility:hidden;transition:opacity .32s ease,visibility .32s,transform .32s ease;translate:0 -50%}
+  .chapter.active{opacity:1;transform:none;visibility:visible}
+  .chapter:not(.active) :is(button,a){pointer-events:none !important}
+  .kicker,.hint,#amount,#view-label{color:var(--accent);font:650 .78rem ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}
+  h1,h2{font-size:clamp(2.85rem,6.6vw,7.15rem);line-height:.98;font-weight:560;letter-spacing:-.075em;margin:.14em 0 .24em;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--accent)}
+  p.copy{font-size:clamp(1rem,1.3vw,1.25rem);max-width:37ch;line-height:1.55;color:#f0e2e8;margin:0 0 1.35rem}
+  .actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+  #view-label{margin-bottom:.8rem;min-height:1rem}
+  #stations{position:absolute;top:50%;right:clamp(13px,3vw,50px);transform:translateY(-50%);display:grid;grid-template-rows:repeat(6,1fr);height:224px}
+  .track,.fill{position:absolute;top:0;bottom:0;left:50%;width:1px;background:#fff3;pointer-events:none}
+  .fill{background:var(--accent);transform-origin:top;transform:scaleY(0)}
+  #stations button{position:relative;width:35px;border:0;background:transparent;display:grid;place-items:center}
+  #stations button::after{content:"";width:8px;height:8px;border:1px solid #fff9;border-radius:50%;background:#090a0f}
+  #stations button[aria-current="step"]::after,#stations button:hover::after{background:var(--accent);border-color:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .veil,.hint,.brand,#amount{user-select:none}
+  #warning,.no-script{position:absolute;right:var(--edge);top:75px;width:min(34ch,73vw);margin:0;padding:10px 12px;background:#161522;border:1px solid #fff5;font-size:.9rem}
+  [hidden]{display:none !important}
+  @media(max-width:720px){
+    #chapters{top:auto;bottom:77px;transform:none;width:calc(100vw - 83px)}
+    .chapter{top:auto;bottom:0;translate:none}
+    .veil{background:linear-gradient(0deg,#090a0ffc 2%,#090a0fbd 30%,transparent 65%),linear-gradient(180deg,#090a0fa0,transparent 18%)}
+    h1,h2{font-size:clamp(2.35rem,9vw,4.3rem)}
+    p.copy{font-size:1rem;margin-bottom:.75rem}
+    #stations{top:45%;height:166px}
+    .hint{font-size:.65rem}
+  }
+  @media(max-height:520px) and (min-width:721px){h1,h2{font-size:clamp(2.3rem,9vh,4.7rem)}}
+  @media(max-height:510px) and (max-width:720px){#chapters{bottom:51px}h1,h2{font-size:2rem}p.copy{line-height:1.26}}
+  @media(prefers-reduced-motion:reduce){.chapter{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="canvas" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<div id="rail" aria-hidden="true"></div>
+<main id="overlay">
+  <header>
+    <div class="brand">VoxelPrint <span>×</span> PixelThings</div>
+    <button class="quiet" type="button" id="restart">Revenir au début</button>
+  </header>
+  <div id="chapters">
+    <section class="chapter active" aria-labelledby="opening">
+      <p class="kicker">Obj3D · VoxelPrint</p>
+      <h1 id="opening">Matière en <em>mouvement.</em></h1>
+      <p class="copy">Des rubans superposés ouvrent l’atelier. Chaque strate évoque une couche d’impression et la façon dont un souvenir peut prendre forme.</p>
+      <div class="actions"><a class="action" href="https://obj3d-visite-3d.stunningmackerel64.chatgpt.site">Explorer VoxelPrint</a></div>
+    </section>
+    <section class="chapter" aria-labelledby="illusion" inert>
+      <p class="kicker">VoxelPrint</p>
+      <h2 id="illusion">Illusion typographique</h2>
+      <p class="copy">Une seule sculpture, deux lectures. De face, les voxels dessinent « 3D ». Après un quart de tour, ils révèlent « OK ».</p>
+      <p id="view-label" aria-hidden="true"></p>
+      <div class="actions"><a class="action" href="https://obj3d-visite-3d.stunningmackerel64.chatgpt.site">Explorer VoxelPrint</a></div>
+    </section>
+    <section class="chapter" aria-labelledby="relief" inert>
+      <p class="kicker">VoxelPrint</p>
+      <h2 id="relief">Carte en relief</h2>
+      <p class="copy">Un paysage de démonstration traduit les variations d’altitude en volume. La trace GPX illustrative s’allonge sur le maillage, de la vallée aux crêtes.</p>
+      <div class="actions"><a class="action" href="https://obj3d-visite-3d.stunningmackerel64.chatgpt.site">Explorer VoxelPrint</a></div>
+    </section>
+    <section class="chapter" aria-labelledby="passage" inert>
+      <p class="kicker">VoxelPrint × PixelThings</p>
+      <h2 id="passage">Le passage</h2>
+      <p class="copy">Les filaments de l’atelier se fragmentent en particules, puis en voxels colorés.</p>
+    </section>
+    <section class="chapter" aria-labelledby="forge" inert>
+      <p class="kicker">PixelThings</p>
+      <h2 id="forge">PixelForge</h2>
+      <p class="copy">Dans une ville de blocs, un portique d’impression dépose les couches d’un cœur en voxels. La tête d’extrusion avance pendant la traversée.</p>
+      <div class="actions"><a class="action" href="https://pixelthings-visite-3d.stunningmackerel64.chatgpt.site">Explorer PixelThings</a></div>
+    </section>
+    <section class="chapter" aria-labelledby="gallery" inert>
+      <p class="kicker">PixelThings</p>
+      <h2 id="gallery">Galerie d’objets</h2>
+      <p class="copy">Une feuille, une étoile et une fiole tournent en orbite. Sélectionnez une pièce pour l’observer de près.</p>
+      <div class="actions">
+        <a class="action" href="https://pixelthings-visite-3d.stunningmackerel64.chatgpt.site">Explorer PixelThings</a>
+        <button class="inspect" id="inspect" type="button">Inspecter une pièce</button>
+      </div>
+    </section>
+  </div>
+  <nav id="stations" aria-label="Étapes de la visite">
+    <div class="track" aria-hidden="true"></div><div class="fill" aria-hidden="true"></div>
+    <button type="button" aria-label="Ouverture VoxelPrint" title="Ouverture VoxelPrint" aria-current="step"></button>
+    <button type="button" aria-label="Illusion typographique" title="Illusion typographique"></button>
+    <button type="button" aria-label="Carte en relief et trace GPX" title="Carte en relief et trace GPX"></button>
+    <button type="button" aria-label="Passage vers PixelThings" title="Passage vers PixelThings"></button>
+    <button type="button" aria-label="PixelForge" title="PixelForge"></button>
+    <button type="button" aria-label="Galerie d’objets" title="Galerie d’objets"></button>
+  </nav>
+  <footer><span class="hint">Défiler pour se déplacer</span><span id="amount" aria-hidden="true">00 %</span></footer>
+  <p id="warning" role="status" hidden></p>
+  <noscript><p class="no-script">Activez JavaScript pour parcourir les six étapes.</p></noscript>
+</main>
+<script type="module">
+const $ = selector => document.querySelector(selector);
+const chapters = [...document.querySelectorAll('.chapter')];
+const steps = [...document.querySelectorAll('#stations button')];
+const bounds = [0, .15, .32, .50, .60, .80, 1];
+const destinations = [0, .18, .38, .55, .69, .88];
+const accents = ['#ffaf7c', '#ffcaa1', '#ff977f', '#a8bbff', '#ffd467', '#8affdd'];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let targetScroll = 0, currentScroll = 0, active = 0, inspected = -1;
+const clamp = (n, low = 0, high = 1) => Math.min(high, Math.max(low, n));
+const fraction = (n, from, to) => clamp((n - from) / (to - from));
+const scrollLength = () => document.scrollingElement.scrollHeight - innerHeight;
+const readScroll = () => { targetScroll = clamp(scrollY / Math.max(1, scrollLength())); };
+function go(progress) {
+  scrollTo({top: progress * scrollLength(), behavior: 'instant'});
+  readScroll();
+}
+steps.forEach((button, i) => button.addEventListener('click', () => go(destinations[i])));
+$('#restart').onclick = () => go(0);
+const names = ['Feuille', 'Étoile', 'Fiole'];
+$('#inspect').onclick = () => {
+  inspected = inspected === names.length - 1 ? -1 : inspected + 1;
+  $('#inspect').textContent = inspected < 0 ? 'Inspecter une pièce' : names[inspected] + ' · suivante';
+};
+let lastPercent = -1;
+function updateOverlay(progress) {
+  const section = Math.min(chapters.length - 1, bounds.findLastIndex(bound => progress >= bound));
+  if (section !== active) {
+    chapters.forEach((chapter, i) => {
+      chapter.classList.toggle('active', i === section);
+      chapter.inert = i !== section;
+      if (i === section) steps[i].setAttribute('aria-current', 'step');
+      else steps[i].removeAttribute('aria-current');
+    });
+    active = section;
+    document.documentElement.style.setProperty('--accent', accents[active]);
+  }
+  const percent = Math.round(progress * 100);
+  if (percent !== lastPercent) {
+    $('.fill').style.transform = 'scaleY(' + progress + ')';
+    $('#amount').textContent = String(percent).padStart(2, '0') + ' %';
+    if (section === 1) $('#view-label').textContent = progress < .211 ? 'Vue A · 3D' : progress >= .277 ? 'Vue B · OK' : 'Rotation · 90°';
+    lastPercent = percent;
+  }
+}
+function fallback(message) {
+  const warning = $('#warning');
+  warning.textContent = message;
+  warning.hidden = false;
+  $('#inspect').disabled = true;
+  updateOverlay(targetScroll);
+}
+addEventListener('scroll', readScroll, {passive:true});
+readScroll();
+
+function launch(T) {
+  const canvas = $('#canvas');
+  const renderer = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.17;
+  const scene = new T.Scene();
+  scene.background = new T.Color('#090a0f');
+  scene.fog = new T.FogExp2('#090a0f', .028);
+  const camera = new T.PerspectiveCamera(42,1,.08,160);
+  const atmosphere = new T.ShaderMaterial({
+    side:T.BackSide, depthWrite:false,
+    uniforms:{ warmth:{value:0} },
+    vertexShader:`
+      varying vec3 ray;
+      void main(){
+        ray=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }
+    `,
+    fragmentShader:`
+      varying vec3 ray;
+      uniform float warmth;
+      void main(){
+        vec3 d=normalize(ray);
+        float horizon=exp(-abs(d.y+.11)*4.2);
+        float glow=pow(max(0.,dot(d,normalize(vec3(.58,.08,-1.)))),5.);
+        float farGlow=pow(max(0.,dot(d,normalize(vec3(-.84,.33,-.74)))),3.);
+        vec3 warm=vec3(.27,.088,.048);
+        vec3 cool=vec3(.073,.073,.28);
+        vec3 air=mix(warm,cool,warmth);
+        vec3 color=vec3(.004,.006,.014)+air*horizon*(.18+.65*glow);
+        color+=farGlow*mix(vec3(.053,.016,.034),vec3(.008,.053,.085),warmth);
+        float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+        gl_FragColor=vec4(max(color+grain*.003,vec3(0.)),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const sky=new T.Mesh(new T.SphereGeometry(110,24,12),atmosphere);
+  sky.frustumCulled=false;
+  sky.renderOrder=100;
+  scene.add(sky);
+  const vector = (x,y,z) => new T.Vector3(x,y,z);
+  const TAU = Math.PI * 2;
+  const box = new T.BoxGeometry();
+  const dummy = new T.Object3D();
+  const outline = new T.Shape();
+  outline.moveTo(-.39,-.49);
+  outline.lineTo(.39,-.49);
+  outline.quadraticCurveTo(.49,-.49,.49,-.39);
+  outline.lineTo(.49,.39);
+  outline.quadraticCurveTo(.49,.49,.39,.49);
+  outline.lineTo(-.39,.49);
+  outline.quadraticCurveTo(-.49,.49,-.49,.39);
+  outline.lineTo(-.49,-.39);
+  outline.quadraticCurveTo(-.49,-.49,-.39,-.49);
+  const rounded = new T.ExtrudeGeometry(outline,{depth:.91,steps:1,curveSegments:2,bevelEnabled:true,bevelThickness:.045,bevelSize:.011,bevelSegments:2});
+  rounded.translate(0,0,-.455);
+  const material = (color, options={}) => new T.MeshStandardMaterial({color,roughness:.43,metalness:.26,...options});
+  const copper = material('#ca7360',{metalness:.57,roughness:.28});
+  const silver = material('#d3af9c',{metalness:.44,roughness:.33});
+  const floor = material('#171725',{metalness:.08,roughness:.72});
+  const stand = material('#272333',{roughness:.37,metalness:.48});
+  const matte = material('#333445',{metalness:.5});
+  const trim = material('#80c8eb',{emissive:'#3297c0',emissiveIntensity:.3});
+  const hot = new T.MeshBasicMaterial({color:'#ff562c',toneMapped:false});
+  const studio = new T.HemisphereLight('#b7caff','#29172b',1.25);
+  scene.add(studio);
+  function stage(z) {
+    const group = new T.Group();
+    group.position.z = z;
+    scene.add(group);
+    return group;
+  }
+  function light(parent, color, strength, pos) {
+    const lamp = new T.DirectionalLight(color,strength);
+    lamp.position.set(...pos);
+    lamp.target.position.set(0,1.1,0);
+    parent.add(lamp, lamp.target);
+  }
+  function studioLights(parent) {
+    light(parent,'#ffe0ba',2.55,[-4,7,5]);
+    light(parent,'#2fbffd',3.3,[5,3,-4]);
+    light(parent,'#8e77ff',.85,[3,6,6]);
+  }
+  function mesh(parent, geometry, mat, xyz, scale) {
+    const object = new T.Mesh(geometry,mat);
+    object.position.set(...xyz);
+    if (scale) object.scale.set(...scale);
+    parent.add(object);
+    return object;
+  }
+  function slab(parent, width, depth) {
+    mesh(parent, rounded, floor, [0,-.57,0],[width,.55,depth]);
+  }
+  function cylinder(parent, radius, depth, y, mat) {
+    return mesh(parent,new T.CylinderGeometry(radius,radius,depth,72),mat,[0,y,0]);
+  }
+  function batch(parent, geometry, items, mat) {
+    const objects = new T.InstancedMesh(geometry,mat,items.length);
+    items.forEach(({p,s,c,r},i) => {
+      dummy.position.set(...p);
+      dummy.scale.set(...s);
+      dummy.rotation.set(0,0,r || 0);
+      dummy.updateMatrix();
+      objects.setMatrixAt(i,dummy.matrix);
+      if (c) objects.setColorAt(i,new T.Color(c));
+    });
+    parent.add(objects);
+    return objects;
+  }
+  function outlines(parent, cells, opacity) {
+    const geometry = new T.EdgesGeometry(box);
+    const edge = geometry.attributes.position;
+    const points = [];
+    for (const {p,s} of cells) {
+      for (let i=0;i<edge.count;i++) {
+        points.push(p[0]+edge.getX(i)*s[0],p[1]+edge.getY(i)*s[1],p[2]+edge.getZ(i)*s[2]);
+      }
+    }
+    geometry.dispose();
+    const lines = new T.BufferGeometry();
+    lines.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    const edges = new T.LineSegments(lines,new T.LineBasicMaterial({color:'#dcf5ff',transparent:true,opacity,depthWrite:false}));
+    parent.add(edges);
+  }
+
+  const opening = stage(0);
+  slab(opening,22,18);
+  studioLights(opening);
+  cylinder(opening,4.5,.36,-.16,stand);
+  const ribbonGroup = new T.Group();
+  opening.add(ribbonGroup);
+  const ribbons = [];
+  for (let layer=0;layer<21;layer++) {
+    const points = Array.from({length:72},(_,i) => {
+      const t = TAU*i/72;
+      const radius = 3.05 + .49*Math.cos(3*t + layer*.19) + .21*Math.sin(t*5);
+      return vector(radius*Math.cos(t)+.024*layer,.14+layer*.166+Math.sin(2*t+layer*.14)*.37,radius*Math.sin(t)*.77);
+    });
+    const curve = new T.CatmullRomCurve3(points,true);
+    const ribbon = mesh(ribbonGroup,new T.TubeGeometry(curve,84,layer%5===0?.108:.079,9,true),layer%5===0?silver:copper,[0,0,0]);
+    ribbons.push(ribbon);
+  }
+
+  const illusion = stage(-27);
+  studioLights(illusion);
+  slab(illusion,16,15);
+  cylinder(illusion,2.7,.26,-.1,stand);
+  const frontGlyph = ['11101110','00101001','00101001','11101001','00101001','00101001','11101110'];
+  const sideGlyph  = ['11101001','10101010','10101100','10101000','10101100','10101010','11101001'];
+  const sculpture = [];
+  const cellSize = .43;
+  for (let row=0;row<frontGlyph.length;row++) {
+    for (let x=0;x<frontGlyph[row].length;x++) for (let z=0;z<sideGlyph[row].length;z++) {
+      if (frontGlyph[row][x] !== '1' || sideGlyph[row][z] !== '1') continue;
+      sculpture.push({p:[(x-3.5)*cellSize,(6-row)*cellSize+.35,-(z-3.5)*cellSize],s:[cellSize,cellSize,cellSize]});
+    }
+  }
+  batch(illusion,box,sculpture,material('#eea87e',{roughness:.31,metalness:.51}));
+  outlines(illusion,sculpture,.09);
+
+  const terrain = stage(-55);
+  studioLights(terrain);
+  slab(terrain,19,17);
+  const terrainWidth=10, terrainDepth=8, resolution=64;
+  const terrainMesh = new T.PlaneGeometry(terrainWidth,terrainDepth,resolution,resolution);
+  terrainMesh.rotateX(-Math.PI/2);
+  const positions = terrainMesh.attributes.position;
+  const heights = new Float32Array(positions.count);
+  const low = new T.Color('#142b4a'), middle = new T.Color('#439e9d'), high = new T.Color('#e6f4ce');
+  const tint = new T.Color(), colors = [];
+  const shapedHeight = (x,z) => .32 + 2.45*Math.exp(-((x+.85)**2/5+(z+.63)**2/3))
+    + 1.45*Math.exp(-((x-2.7)**2/1.82+(z-1.2)**2/3.6))
+    + .36*Math.sin(x*1.35+z*.6)*Math.sin(z*1.44-x*.57)
+    + .12*Math.cos(x*3.1+z*2.7);
+  for (let i=0;i<positions.count;i++) {
+    const y = shapedHeight(positions.getX(i),positions.getZ(i));
+    heights[i] = y;
+    positions.setY(i,y);
+    tint.copy(low).lerp(middle,fraction(y,.05,1.55)).lerp(high,fraction(y,1.55,2.85));
+    colors.push(tint.r,tint.g,tint.b);
+  }
+  terrainMesh.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  terrainMesh.computeVertexNormals();
+  mesh(terrain,terrainMesh,material('#ffffff',{vertexColors:true,roughness:.73}),[0,0,0]);
+  const contourPoints=[];
+  const terrainIndices=terrainMesh.index;
+  for(let level=.35;level<2.8;level+=.31){
+    for(let i=0;i<terrainIndices.count;i+=3){
+      const triangle=[terrainIndices.getX(i),terrainIndices.getX(i+1),terrainIndices.getX(i+2)];
+      const crossings=[];
+      for(let edge=0;edge<3;edge++){
+        const a=triangle[edge],b=triangle[(edge+1)%3];
+        const va=heights[a],vb=heights[b];
+        if((va<level)===(vb<level)) continue;
+        const t=(level-va)/(vb-va);
+        crossings.push(T.MathUtils.lerp(positions.getX(a),positions.getX(b),t),level+.016,T.MathUtils.lerp(positions.getZ(a),positions.getZ(b),t));
+      }
+      if(crossings.length===6) contourPoints.push(...crossings);
+    }
+  }
+  const contours=new T.BufferGeometry();
+  contours.setAttribute('position',new T.Float32BufferAttribute(contourPoints,3));
+  terrain.add(new T.LineSegments(contours,new T.LineBasicMaterial({color:'#a9e3ca',transparent:true,opacity:.46,depthWrite:false})));
+
+  function surfaceHeight(x,z) {
+    const u = clamp(x/terrainWidth+.5,0,.999999)*resolution;
+    const v = clamp(z/terrainDepth+.5,0,.999999)*resolution;
+    const col = Math.floor(u), row = Math.floor(v), fx=u-col, fz=v-row, stride=resolution+1;
+    const a=heights[row*stride+col], d=heights[row*stride+col+1];
+    const b=heights[(row+1)*stride+col], c=heights[(row+1)*stride+col+1];
+    return fx+fz<=1 ? a+(d-a)*fx+(b-a)*fz : c+(b-c)*(1-fx)+(d-c)*(1-fz);
+  }
+  class ReliefRoute extends T.Curve {
+    getPoint(t, point = new T.Vector3()) {
+      const x=-4.5+9*t;
+      const z=1.94*Math.sin(t*TAU*1.13+.48)-.32*Math.sin(t*TAU*2.1);
+      return point.set(x,surfaceHeight(x,z)+.086,z);
+    }
+  }
+  const route = new ReliefRoute();
+  const routeSegments=180, routeSides=8;
+  const routeTube = new T.TubeGeometry(route,routeSegments,.059,routeSides,false);
+  terrain.add(new T.Mesh(routeTube,hot));
+  const lead = mesh(terrain,new T.IcosahedronGeometry(.15,1),hot,[0,0,0]);
+
+  const tunnel = stage(-104);
+  const tunnelColors=['#ed7e64','#e165b6','#71d9ff','#fed363','#b598ff'];
+  const tunnelVoxels=[], particles=[], filaments=[];
+  const seed = i => { const s=Math.sin(i*12.9898+4.1414)*43758.5453; return s-Math.floor(s); };
+  for (let i=0;i<520;i++) {
+    const depth = seed(i*3+9);
+    const a = seed(i*5+17)*TAU;
+    const r = 3.4+seed(i*7+21)*5.4;
+    const p = [Math.cos(a)*r,2.2+Math.sin(a)*r,27-depth*54];
+    if (depth < .52) particles.push(...p);
+    else {
+      const scale=.07+seed(i*11+19)*.36;
+      tunnelVoxels.push({p,s:[scale,scale,scale],c:tunnelColors[i%5],r:a});
+    }
+  }
+  const pointGeometry = new T.BufferGeometry();
+  pointGeometry.setAttribute('position',new T.Float32BufferAttribute(particles,3));
+  tunnel.add(new T.Points(pointGeometry,new T.PointsMaterial({color:'#efaa93',size:.095,transparent:true,opacity:.84})));
+  batch(tunnel,box,tunnelVoxels,new T.MeshBasicMaterial({color:'#ffffff'}));
+  for (let i=0;i<12;i++) {
+    const a=i/12*TAU;
+    const points = Array.from({length:28},(_,j) => {
+      const f=j/27, t=a+f*1.7;
+      const r=4.2 + i%3*.55 + Math.sin(f*12+a)*.4;
+      return vector(r*Math.cos(t),2.2+r*Math.sin(t),29-f*32);
+    });
+    filaments.push(mesh(tunnel,new T.TubeGeometry(new T.CatmullRomCurve3(points),26,.027,5),new T.MeshBasicMaterial({color:i%3===0?'#ab8afd':'#e98d7a',transparent:true,opacity:.62}),[0,0,0]));
+  }
+
+  const forge = stage(-146);
+  studioLights(forge);
+  slab(forge,24,20);
+  const city = [];
+  for(let x=-5;x<=5;x++) for(let z=-6;z<=3;z++) {
+    if (Math.abs(x)<2 || (Math.abs(x)<4 && z>1)) continue;
+    const height=.55+seed(x*10+z)**2*4.2;
+    city.push({p:[x*2.05,height/2-.28,z*1.68],s:[1.63,height,1.35],c:seed(x-z)>.86?'#54449c':'#26243c'});
+  }
+  batch(forge,rounded,city,material('#ffffff',{metalness:.38}));
+  mesh(forge,rounded,stand,[0,-.05,0],[5.45,.42,4.25]);
+  mesh(forge,rounded,matte,[0,.23,0],[4.6,.18,3.8]);
+  for(const x of [-2.48,2.48]) {
+    mesh(forge,rounded,matte,[x,2.93,0],[.24,5.55,.28]);
+    mesh(forge,rounded,trim,[x,2.93,.155],[.054,5.52,.045]);
+  }
+  mesh(forge,rounded,matte,[0,5.72,0],[5.3,.28,.36]);
+  const gantry=new T.Group();
+  forge.add(gantry);
+  mesh(gantry,box,matte,[0,0,0],[5.1,.19,.28]);
+  mesh(gantry,box,trim,[0,.015,.15],[5.05,.05,.025]);
+  const extruder=new T.Group();
+  gantry.add(extruder);
+  mesh(extruder,box,trim,[0,-.13,.17],[.57,.47,.52]);
+  mesh(extruder,new T.CylinderGeometry(.13,.027,.19,12),silver,[0,-.445,.17]);
+  const heart = ['01100110','11111111','11111111','01111110','00111100','00011000'];
+  const heartUnit=.43;
+  const heartCells=[];
+  [...heart].reverse().forEach((row,y) => [...row].forEach((on,x) => {
+    if(on==='1') for(let z=-1;z<=1;z++) {
+      heartCells.push({p:[(x-3.5)*heartUnit,.54+y*heartUnit,z*heartUnit],s:[.419,.419,.419],c:y>3?'#fb5b8f':y>1?'#e6437c':'#ff9b51'});
+    }
+  }));
+  const heartMesh=batch(forge,box,heartCells,material('#ffffff',{metalness:.15,roughness:.42}));
+  heartMesh.computeBoundingSphere();
+
+  const gallery = stage(-175);
+  studioLights(gallery);
+  slab(gallery,20,16);
+  cylinder(gallery,3.75,.4,-.17,stand);
+  const patterns=[
+    {shape:['0000110','0001110','0011110','0111100','1111000','1100000','1000000'], color:'#62e5aa',edge:'#1c9b82'},
+    {shape:['0001000','0011100','1111111','0111110','0011100','0110110','0100010'], color:'#ffd25d',edge:'#ec8e3c'},
+    {shape:['0011100','0011100','0001000','0011100','0111110','0111110','0011100'], color:'#b18aff',edge:'#6e51e5'},
+  ];
+  const pieces=patterns.map(({shape,color,edge}) => {
+    const group=new T.Group();
+    gallery.add(group);
+    const cells=[];
+    shape.forEach((row,y) => [...row].forEach((on,x) => {
+      if(on==='1') for(let z=-1;z<=1;z++) cells.push({p:[(x-3)*.255,(3-y)*.255,z*.23],s:[.246,.246,.222],c:z===0?color:edge});
+    }));
+    batch(group,box,cells,material('#ffffff',{roughness:.33}));
+    outlines(group,cells,.14);
+    return group;
+  });
+
+  // Backdrops are instanced meshes, so the extra architecture adds little draw-call overhead.
+  const enamel=material('#ffffff',{metalness:.48,roughness:.38});
+  const luminous=new T.MeshBasicMaterial({color:'#fff'});
+  const building = (p,s,c) => ({p,s,c});
+  const band = (parent, design) => {
+    const forms=[], lamps=[];
+    design(forms,lamps);
+    if(forms.length) batch(parent,rounded,forms,enamel);
+    if(lamps.length) batch(parent,box,lamps,luminous);
+  };
+  band(opening,(forms,lamps) => {
+    for(let i=0;i<18;i++){
+      const x=(i-8.5)*2.12;
+      const z=-9.2-Math.abs(x)*.27;
+      const height=7+seed(i+100)*7;
+      forms.push(building([x,height*.5-1.6,z],[1.98,height,.42],i%2?'#3b242a':'#553038'));
+      forms.push(building([x+.76,height*.49-1.2,z+.34],[.24,height*.93,.34],'#703d3c'));
+      lamps.push(building([x+.70,height*.49-1.1,z+.53],[.041,height*.71,.03],i%3?'#ac6452':'#ffb875'));
+    }
+    for(let i=0;i<11;i++){
+      const x=(i-5)*1.74;
+      forms.push(building([x,-.285,4.7],[1.67,.045,10.0],i%2?'#242230':'#31252d'));
+      lamps.push(building([x,-.25,8.2],[1.12,.025,.021],'#9c5348'));
+    }
+  });
+  band(illusion,(forms,lamps) => {
+    for(let i=0;i<22;i++){
+      const a=i/22*TAU;
+      if(Math.cos(a)>.28||Math.sin(a)>.55) continue;
+      const x=Math.sin(a)*7.5,z=Math.cos(a)*7.5;
+      const height=3.1+seed(i+188)*4.8;
+      forms.push(building([x,height*.5-.28,z],[.46,height,.55],'#3e2d38'));
+      lamps.push(building([x,height-.3,z],[.51,.045,.58],i%2?'#a86761':'#ffa779'));
+    }
+  });
+  band(terrain,(forms,lamps) => {
+    for(let i=0;i<17;i++){
+      const x=(i-8)*1.83;
+      const height=1.5+seed(i+20)*2.3;
+      forms.push(building([x,height*.5-.75,-7.3],[1.75,height,.47],'#183644'));
+      lamps.push(building([x,height-.72,-7.01],[1.47,.038,.045],i%3?'#347d8e':'#8bdac8'));
+    }
+    for(const x of [-5.68,5.68]){
+      forms.push(building([x,-.08,0],[.6,.41,8.6],'#314b60'));
+      lamps.push(building([x,.142,0],[.025,.018,8.1],'#258a99'));
+    }
+  });
+  band(forge,(forms,lamps) => {
+    for(let i=0;i<22;i++){
+      const x=(i-10.5)*1.61;
+      const z=-10-Math.abs(x)*.44;
+      const height=4+seed(87+i)**1.5*8;
+      forms.push(building([x,height*.5-.5,z],[1.46,height,1.3],i%2?'#352952':'#221f3e'));
+      for(let j=1;j<height-.6;j+=.66){
+        if(seed(j*45+i)<.38) continue;
+        lamps.push(building([x+(.5-seed(i*j))*.23,j,z+.665],[.56,.055,.022],tunnelColors[(i+Math.floor(j))%5]));
+      }
+    }
+  });
+  band(gallery,(forms,lamps) => {
+    for(let i=0;i<11;i++) {
+      const x=(i-5)*2.15;
+      const z=-7.6+Math.abs(x)*.21;
+      forms.push(building([x,3.8,z],[1.96,8.2,.3],i%2?'#253348':'#29334b'));
+      lamps.push(building([x+.82,3.8,z+.17],[.038,6.8,.019],i%2?'#72c5cf':'#6d78ac'));
+    }
+  });
+
+  const archSurface=material('#674547',{metalness:.48,roughness:.37});
+  const gallerySurface=material('#364c62',{metalness:.54,roughness:.31});
+  const bronzeLight=new T.MeshBasicMaterial({color:'#d28769'});
+  const cyanLight=new T.MeshBasicMaterial({color:'#74c9da'});
+  function canopy(parent,z,radius,height,structure,edge){
+    const points=Array.from({length:31},(_,i)=>{
+      const a=i/30*Math.PI;
+      return vector(radius*Math.cos(a),-.3+height*Math.sin(a),z);
+    });
+    const curve=new T.CatmullRomCurve3(points);
+    mesh(parent,new T.TubeGeometry(curve,42,.18,7,false),structure,[0,0,0]);
+    mesh(parent,new T.TubeGeometry(curve,42,.034,5,false),edge,[0,-.095,.148]);
+  }
+  for(let i=0;i<4;i++){
+    canopy(opening,-5.7-i*2.35,7.3+i*.55,5.75+i*.39,archSurface,bronzeLight);
+    canopy(gallery,-3.65-i*1.35,5.48+i*.34,4.92+i*.49,gallerySurface,cyanLight);
+  }
+  for(let i=0;i<3;i++){
+    const c=-90-i*9;
+    const points=Array.from({length:38},(_,j)=>{
+      const t=j/38*TAU;
+      return vector(4.6*Math.cos(t),2.2+3.45*Math.sin(t),c+104+.88*Math.cos(t+i));
+    });
+    mesh(tunnel,new T.TubeGeometry(new T.CatmullRomCurve3(points,true),42,.051,5,true),i%2?cyanLight:bronzeLight,[0,0,0]);
+  }
+
+  // Soft projected shadows use one tiny shared texture and skip the shadow-map pass.
+  const shadowSize=48, shadowPixels=new Uint8Array(shadowSize*shadowSize*4);
+  for(let y=0;y<shadowSize;y++) for(let x=0;x<shadowSize;x++){
+    const u=(x+.5)/shadowSize*2-1,v=(y+.5)/shadowSize*2-1;
+    const alpha=clamp(1-u*u-v*v);
+    shadowPixels[(y*shadowSize+x)*4+3]=Math.round(255*alpha**2.5);
+  }
+  const shadowTexture=new T.DataTexture(shadowPixels,shadowSize,shadowSize);
+  shadowTexture.magFilter=T.LinearFilter;
+  shadowTexture.minFilter=T.LinearFilter;
+  shadowTexture.needsUpdate=true;
+  const shadowPlane=new T.PlaneGeometry(1,1);
+  shadowPlane.rotateX(-Math.PI/2);
+  const shadows=pieces.map(() => mesh(gallery,shadowPlane,new T.MeshBasicMaterial({
+    map:shadowTexture,transparent:true,opacity:.72,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
+  }),[0,.038,0],[2.65,1,1.75]));
+
+  // Each anchor gives a scroll position, a camera position and a point of interest.
+  const shots = [];
+  const shot = (at,position,aim) => shots.push({at,position:vector(...position),aim:vector(...aim)});
+  shot(0,[.1,2.7,11],[0,1.75,0]);
+  shot(.068,[-1.35,2.37,9.1],[.1,1.67,0]);
+  shot(.115,[-4.5,2.7,5.6],[.1,1.6,-.1]);
+  shot(.15,[-.5,1.65,-13],[0,1.64,-27]);
+  for(let i=0;i<=6;i++) {
+    const angle=Math.PI*i/12;
+    shot(.181+i*.016,[13*Math.sin(angle),1.64,-27+13*Math.cos(angle)],[0,1.64,-27]);
+  }
+  shot(.298,[12.8,1.64,-27],[0,1.64,-27]);
+  shot(.32,[9,4.2,-37],[1,.9,-55]);
+  shot(.38,[2.8,7.8,-44],[.15,.85,-55]);
+  shot(.453,[-3.4,6.1,-48],[.05,.82,-55]);
+  shot(.50,[-.5,3.8,-69],[0,2,-86]);
+  shot(.532,[.35,2.8,-83],[0,2.3,-101]);
+  shot(.56,[.5,2.04,-108],[0,2.5,-131]);
+  shot(.60,[0,3,-129],[0,2.5,-146]);
+  shot(.67,[.15,3.03,-135],[0,2.52,-146]);
+  shot(.74,[-2.8,3.4,-136.9],[0,2.65,-146]);
+  shot(.788,[-6.3,4,-144],[0,2.6,-147]);
+  shot(.80,[-5,4.1,-155],[0,1.75,-174]);
+  shot(.885,[.4,3.16,-163],[0,1.83,-175]);
+  shot(.949,[3.2,2.85,-166.4],[0,1.74,-175]);
+  shot(1,[2.1,2.68,-167.6],[0,1.78,-175]);
+  const rail = new T.CatmullRomCurve3(shots.map(frame => frame.position));
+  const lookAtCurve = new T.CatmullRomCurve3(shots.map(frame => frame.aim));
+  function railTime(progress) {
+    const segment = Math.min(shots.length-2,shots.findLastIndex(frame => frame.at <= progress));
+    return (segment+fraction(progress,shots[segment].at,shots[segment+1].at))/(shots.length-1);
+  }
+  const pointer = new T.Vector2(), drift = new T.Vector2();
+  const aim = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3(), focus = new T.Vector3();
+  const focusBlend = {value:0};
+  const orbitCenters = pieces.map(() => new T.Vector3());
+  const stageOrder = [opening,illusion,terrain,tunnel,forge,gallery];
+  const inspectionOffset = vector(.8,.7,4.8);
+  const inspectionPosition = new T.Vector3();
+  let small = false, lost = false;
+  let resolutionScale=1, lastFrame=0, slowFrames=0, fastFrames=0;
+  let configuredStage=-1, configuredLight;
+  const stagesLights=stageOrder.flatMap(group => group.children.filter(child => child.isDirectionalLight).map(lamp => ({group,lamp})));
+  function sizeRenderer() {
+    const nativeRatio=Math.min(window.devicePixelRatio || 1,2);
+    const pixelBudget=Math.sqrt(2350000/(innerWidth*Math.max(1,innerHeight)));
+    renderer.setPixelRatio(Math.max(.58,Math.min(nativeRatio,pixelBudget)*resolutionScale));
+    renderer.setSize(innerWidth,innerHeight,false);
+  }
+  function adaptResolution(ms) {
+    const elapsed=ms-lastFrame;
+    lastFrame=ms;
+    if(elapsed<6||elapsed>90||document.hidden) return;
+    slowFrames=elapsed>20 ? slowFrames+1 : Math.max(0,slowFrames-1);
+    fastFrames=elapsed<17.7 ? fastFrames+1 : 0;
+    if(slowFrames>=13&&resolutionScale>.58) {
+      resolutionScale=Math.max(.58,resolutionScale*.85);
+      sizeRenderer();
+      slowFrames=0;
+      fastFrames=0;
+    } else if(fastFrames>=210&&resolutionScale<1) {
+      resolutionScale=Math.min(1,resolutionScale+.065);
+      sizeRenderer();
+      fastFrames=0;
+    }
+  }
+  function resize() {
+    small = innerWidth <= 720;
+    sizeRenderer();
+    camera.aspect = innerWidth/Math.max(1,innerHeight);
+    camera.fov = small ? 55 : 42;
+    camera.updateProjectionMatrix();
+    camera.projectionMatrix.elements[8] = small ? .075 : -.43;
+    camera.projectionMatrix.elements[9] = small ? -.45 : 0;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    readScroll();
+  }
+  addEventListener('resize',resize);
+  addEventListener('pointermove',event => {
+    if (event.pointerType === 'mouse') pointer.set(event.clientX/innerWidth-.5,event.clientY/innerHeight-.5);
+  },{passive:true});
+  document.addEventListener('pointerleave',() => pointer.set(0,0));
+  canvas.addEventListener('webglcontextlost',event => {
+    event.preventDefault();
+    lost = true;
+    fallback('Le rendu 3D est interrompu. Les étapes restent lisibles.');
+  });
+  canvas.addEventListener('webglcontextrestored',() => {
+    lost = false;
+    $('#warning').hidden = true;
+    $('#inspect').disabled = false;
+  });
+  resize();
+  currentScroll = targetScroll;
+
+  renderer.setAnimationLoop(ms => {
+    const time=reduced.matches?0:ms*.001;
+    currentScroll = reduced.matches ? targetScroll : T.MathUtils.lerp(currentScroll,targetScroll,.06);
+    // Snap only below a sub-pixel scroll difference so chapter endpoints remain reachable.
+    if (Math.abs(currentScroll-targetScroll)<.00001) currentScroll=targetScroll;
+    updateOverlay(currentScroll);
+    if(lost || document.hidden) return;
+    adaptResolution(ms);
+    const t=railTime(currentScroll);
+    rail.getPoint(t,camera.position);
+    lookAtCurve.getPoint(t,aim);
+    const section = active;
+    if(section!==configuredStage) {
+      stageOrder.forEach((group,i) => { group.visible=Math.abs(section-i)<=1; });
+      configuredStage=section;
+    }
+    const litStage = section === 3 ? (currentScroll<.55?terrain:forge) : stageOrder[section];
+    if(litStage!==configuredLight) {
+      stagesLights.forEach(({group,lamp}) => { lamp.visible=group===litStage; });
+      configuredLight=litStage;
+    }
+    atmosphere.uniforms.warmth.value=fraction(currentScroll,.48,.67);
+
+    if(opening.visible) {
+      ribbonGroup.rotation.y = Math.sin(time*.25)*.21;
+      ribbons.forEach((ribbon,i) => { ribbon.position.y = Math.sin(time*.83+i*.31)*.17; });
+    }
+    if(terrain.visible) {
+      const routeProgress=fraction(currentScroll,.327,.486);
+      routeTube.setDrawRange(0,Math.floor(routeProgress*routeSegments)*routeSides*6);
+      lead.visible=routeProgress>.005;
+      route.getPointAt(routeProgress,lead.position);
+    }
+    if(tunnel.visible) filaments.forEach((strand,i) => { strand.material.opacity=.52+.17*Math.sin(time*1.1+i*.7); });
+
+    if(forge.visible) {
+      const printed = fraction(currentScroll,.619,.778)*heart.length;
+      const layer = Math.floor(printed);
+      const rowTravel=printed-layer;
+      heartMesh.count = layer>=heart.length ? heartCells.length : heartCells.findIndex(({p})=>p[1]>.55+Math.max(0,layer)*heartUnit);
+      if (heartMesh.count<0) heartMesh.count=heartCells.length;
+      if (printed<=0) heartMesh.count=0;
+      gantry.position.y = .96+Math.min(printed,heart.length)*heartUnit;
+      extruder.position.x = Math.cos((layer+rowTravel)*Math.PI)*1.62;
+
+    }
+    const inspect = section===5 ? inspected : -1;
+    focusBlend.value = reduced.matches ? Number(inspect>=0) : T.MathUtils.lerp(focusBlend.value,Number(inspect>=0),.075);
+    if(gallery.visible) pieces.forEach((piece,i) => {
+      const phase = i*TAU/3+time*.27;
+      piece.position.set(2.42*Math.cos(phase),1.55+Math.sin(phase*2+i)*.34,2*Math.sin(phase));
+      piece.rotation.set(.16*Math.sin(time+i),time*.48+i,.12*Math.cos(time*.7+i));
+      orbitCenters[i].copy(piece.position).add(gallery.position);
+      shadows[i].position.x=piece.position.x+.29;
+      shadows[i].position.z=piece.position.z-.28;
+    });
+    if (inspect>=0) focus.copy(orbitCenters[inspect]);
+    if (focusBlend.value>.001) {
+      aim.lerp(focus,focusBlend.value*.92);
+      camera.position.lerp(inspectionPosition.copy(focus).add(inspectionOffset),focusBlend.value*.8);
+    }
+
+    camera.lookAt(aim);
+    const parallax = section===1 ? .055 : .48;
+    drift.lerp(pointer,.07);
+    if (!reduced.matches) {
+      right.set(1,0,0).applyQuaternion(camera.quaternion);
+      up.set(0,1,0).applyQuaternion(camera.quaternion);
+      camera.position.addScaledVector(right,drift.x*parallax).addScaledVector(up,-drift.y*parallax);
+      camera.lookAt(aim);
+    }
+    sky.position.copy(camera.position);
+    renderer.render(scene,camera);
+  });
+}
+
+import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js').then(launch).catch(error => {
+  console.error(error);
+  fallback('La scène 3D est indisponible. Vous pouvez lire les étapes et ouvrir les visites des deux projets.');
+  function updateText() {
+    currentScroll = reduced.matches ? targetScroll : currentScroll + (targetScroll-currentScroll)*.06;
+    if(Math.abs(currentScroll-targetScroll)<.00001) currentScroll=targetScroll;
+    updateOverlay(currentScroll);
+    requestAnimationFrame(updateText);
+  }
+  requestAnimationFrame(updateText);
+});
+</script>
+</body>
+</html>
